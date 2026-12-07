@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Singari Trends - Private Photo Wall</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      background: #3b101c;
+      color: #f5d58b;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 25px;
+    }
+    h1 { color: #e8c36b; }
+    input, button {
+      padding: 12px;
+      margin: 8px;
+      border-radius: 6px;
+      border: none;
+    }
+    button {
+      background: #d5ad55;
+      cursor: pointer;
+    }
+    #wall {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 25px;
+    }
+    #wall img {
+      width: 100%;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>SINGARI TRENDS</h1>
+  <h2>Private Customer Photo Wall</h2>
+
+  <input type="password" id="password" placeholder="Enter your password">
+  <button onclick="loadPhotos()">Open Photo Wall</button>
+
+  <p id="message"></p>
+  <div id="wall"></div>
+
+  <script>
+    async function loadPhotos() {
+      const password = document.getElementById("password").value;
+      const message = document.getElementById("message");
+      const wall = document.getElementById("wall");
+
+      message.textContent = "Loading photos...";
+      wall.innerHTML = "";
+
+      try {
+        const response = await fetch("/.netlify/functions/gallery", {
+          headers: { "Authorization": "Bearer " + password }
+        });
+
+        if (!response.ok) throw new Error("Password incorrect or gallery not ready.");
+
+        const result = await response.json();
+
+        result.photos.forEach(photo => {
+          const img = document.createElement("img");
+          img.src = photo.url;
+          img.alt = "Customer photo";
+          img.onclick = () => window.open(photo.url, "_blank");
+          wall.appendChild(img);
+        });
+
+        message.textContent = result.photos.length
+          ? "Your customer photos"
+          : "No customer photos found yet.";
+      } catch (error) {
+        message.textContent = error.message;
+      }
+    }
+  </script>
+</body>
+</html>
